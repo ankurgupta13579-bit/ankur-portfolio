@@ -3229,6 +3229,18 @@
           videoUrl: "shorts/igsty.com1795419964_jO7dAMGI9XtbyTlUOBA1.mp4",
           description: "Story-driven vertical reel combining cinematic color science, seamless cuts, and ambient audio design.",
           software: ["Premiere Pro", "DaVinci Resolve"]
+        },
+        {
+          id: 6,
+          title: "Gabe Mercado — Real Estate Reel",
+          category: "reels",
+          categoryLabel: "Reels & Shorts",
+          client: "Gabe Mercado",
+          views: "9:16 Vertical",
+          posterUrl: "video/sample-works-thumb.jpg",
+          videoUrl: "video/sample%20works%20Linked%20Comp%2004.mp4",
+          description: "High-retention 9:16 real estate personal brand reel featuring glowing kinetic typography, motion graphics, rhythmic cuts, and color grading.",
+          software: ["Premiere Pro", "After Effects"]
         }
       ],
 
@@ -3634,12 +3646,15 @@
       const grid = document.getElementById("portfolio-grid");
       if (!grid) return;
 
-      grid.innerHTML = CONFIG.projects.map(p => `
+      grid.innerHTML = CONFIG.projects.map(p => {
+        const w = p.category === 'reels' ? 1080 : 1920;
+        const h = p.category === 'reels' ? 1920 : 1080;
+        return `
         <article class="portfolio-card reveal ${p.category === 'reels' ? 'card-vertical' : ''}" data-category="${p.category}" tabindex="0" role="button" aria-label="Open project ${p.title}">
           <div class="card-thumbnail-box ${p.category === 'reels' ? 'ratio-9-16' : ''}">
             <span class="card-category-tag">${p.categoryLabel}</span>
-            <img src="${p.posterUrl}" alt="${p.title}" class="card-thumbnail-img" loading="lazy">
-            <video class="card-preview-video" muted loop playsinline preload="none">
+            <img src="${p.posterUrl}" alt="${p.title}" class="card-thumbnail-img" width="${w}" height="${h}" loading="lazy">
+            <video class="card-preview-video" aria-hidden="true" width="${w}" height="${h}" muted loop playsinline loading="lazy" preload="none">
               <source src="${p.videoUrl}" type="video/mp4">
             </video>
             <div class="card-play-hover">
@@ -3665,7 +3680,8 @@
             </div>
           </div>
         </article>
-      `).join("");
+      `;
+      }).join("");
 
       // Attach card preview video hover & click listeners
       const cards = grid.querySelectorAll(".portfolio-card");

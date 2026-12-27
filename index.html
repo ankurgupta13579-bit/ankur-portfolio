@@ -971,6 +971,22 @@
       flex-direction: column;
       justify-content: space-between;
       padding: 1.75rem;
+      pointer-events: none;
+    }
+
+    .showreel-trigger {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      background: transparent;
+      border-radius: inherit;
+    }
+
+    .showreel-trigger:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -4px;
     }
 
     .showreel-top-bar {
@@ -1020,7 +1036,8 @@
       margin-left: 4px;
     }
 
-    .showreel-player-container:hover .play-btn-pulse {
+    .showreel-player-container:hover .play-btn-pulse,
+    .showreel-player-container:has(.showreel-trigger:focus-visible) .play-btn-pulse {
       transform: translate(-50%, -50%) scale(1.12);
       background: var(--accent-hover);
     }
@@ -2541,8 +2558,8 @@
   <main>
     <section id="hero" class="hero-section">
       <!-- Background Looping Showreel Media -->
-      <div class="hero-bg-media">
-        <video class="hero-bg-video" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="satyam-thumb.jpg">
+      <div class="hero-bg-media" aria-hidden="true">
+        <video class="hero-bg-video" aria-hidden="true" width="1920" height="1080" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="satyam-thumb.jpg">
           <source src="satyam%20video%208_4.mp4" type="video/mp4">
         </video>
         <div class="hero-bg-overlay"></div>
@@ -2608,35 +2625,37 @@
 
         <!-- Cinematic Video Showcase Box -->
         <div class="showreel-wrapper reveal">
-          <div id="main-showreel-box" class="showreel-player-container" role="button" tabindex="0" aria-label="Play Featured Showreel in Fullscreen">
-            <img src="https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=1200&q=80" alt="Showreel Video Poster" class="showreel-poster" loading="lazy">
+          <div class="showreel-player-container">
+            <img src="showreels/showreel-thumb.jpg" alt="Ankur Gupta — 2026 Showreel Poster" class="showreel-poster" width="1920" height="1080" loading="lazy">
             
             <div class="showreel-overlay">
               <div class="showreel-top-bar">
                 <span class="video-tag-badge">
-                  <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24">
+                  <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <circle cx="12" cy="12" r="10"/>
                   </svg>
-                  4K UHD • 60 FPS
+                  1080p FHD • 30 FPS
                 </span>
-                <span class="timecode-badge">01:45</span>
+                <span class="timecode-badge">00:17</span>
               </div>
 
               <!-- Animated Pulsing Play Button -->
-              <div class="play-btn-pulse">
-                <svg fill="currentColor" viewBox="0 0 24 24">
+              <div class="play-btn-pulse" aria-hidden="true">
+                <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M8 5v14l11-7z"/>
                 </svg>
               </div>
 
               <div class="showreel-bottom-bar">
                 <div class="showreel-meta">
-                  <h3>Ankur Gupta — Commercial & Narrative Reel</h3>
+                  <h3>Ankur Gupta — 2026 Editing &amp; Motion Showreel</h3>
                   <p>Click to watch with cinematic sound</p>
                 </div>
                 <span class="video-tag-badge">Press to Play</span>
               </div>
             </div>
+
+            <button type="button" id="main-showreel-box" class="showreel-trigger" aria-label="Play Featured Showreel in Fullscreen"></button>
           </div>
         </div>
       </div>
@@ -3089,7 +3108,7 @@
     </div>
 
     <div class="modal-player-wrapper">
-      <video id="modal-video-player" class="modal-video-element" controls playsinline webkit-playsinline preload="auto">
+      <video id="modal-video-player" class="modal-video-element" width="1920" height="1080" controls playsinline webkit-playsinline preload="metadata">
         Your browser does not support HTML5 video.
       </video>
       <iframe id="modal-iframe-player" class="modal-iframe-element" src="" allow="autoplay; fullscreen; picture-in-picture" style="display: none;"></iframe>
@@ -3132,13 +3151,13 @@
 
       // Featured Showreel Video Settings
       featuredShowreel: {
-        title: "Ankur Gupta — Commercial & Narrative Showreel",
-        client: "Selected Clients Worldwide",
-        category: "Showreel / Cinematic",
-        videoUrl: "satyam%20video%208_4.mp4",
-        posterUrl: "satyam-thumb.jpg",
-        description: "A showcase of high-end visual pacing, dynamic sound staging, 3D camera tracking, and color grading across fiction, documentary, and brand campaigns.",
-        tags: ["Premiere Pro", "After Effects", "DaVinci Resolve", "Sound Design"]
+        title: "Ankur Gupta — 2026 Editing & Motion Showreel",
+        client: "Ankur Gupta • Portfolio Showreel",
+        category: "Showreel / 1080p FHD",
+        videoUrl: "showreels/show%20reel%2001_1.mp4",
+        posterUrl: "showreels/showreel-thumb.jpg",
+        description: "A 2026 editing and motion design reel showcasing pacing, kinetic typography, Reels & Shorts, YouTube edits, and client work across India and worldwide.",
+        tags: ["Premiere Pro", "After Effects", "DaVinci Resolve", "Motion Graphics"]
       },
 
       // Dynamic Animated Words for Hero Headline
@@ -3328,7 +3347,27 @@
       initNavbarScroll();
       initMobileMenu();
       initIntersectionObserver();
+      initReducedMotion();
     });
+
+    /**
+     * Sync autoplaying media with prefers-reduced-motion
+     */
+    function initReducedMotion() {
+      const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const syncReducedMotion = (prefersReduced) => {
+        for (const video of document.querySelectorAll("video[autoplay]")) {
+          if (prefersReduced) {
+            video.removeAttribute("autoplay");
+            video.pause();
+          }
+        }
+      };
+      syncReducedMotion(reducedMotionQuery.matches);
+      reducedMotionQuery.addEventListener("change", (event) => {
+        syncReducedMotion(event.matches);
+      });
+    }
 
     /**
      * 1. Theme Management (Light / Dark with localStorage)
@@ -3491,6 +3530,7 @@
         modalVideo.style.display = "none";
         modalVideo.pause();
         modalVideo.removeAttribute("src");
+        modalVideo.removeAttribute("poster");
         modalVideo.innerHTML = "";
         modalIframe.style.display = "block";
         modalIframe.src = item.videoUrl + (item.videoUrl.includes("?") ? "&autoplay=1" : "?autoplay=1");
@@ -3501,6 +3541,11 @@
         modalVideo.pause();
         modalVideo.removeAttribute("src");
         modalVideo.innerHTML = "";
+        if (item.posterUrl) {
+          modalVideo.poster = item.posterUrl;
+        } else {
+          modalVideo.removeAttribute("poster");
+        }
         
         const source = document.createElement("source");
         source.src = item.videoUrl;
@@ -3531,6 +3576,7 @@
       }
       modalVideo.pause();
       modalVideo.removeAttribute("src");
+      modalVideo.removeAttribute("poster");
       modalVideo.innerHTML = "";
       modalVideo.load();
       modalIframe.src = "";
@@ -3566,12 +3612,8 @@
       }
     });
 
-    // Close on ESC handled natively by <dialog>, but hook into pause
-    videoModal.addEventListener("close", () => {
-      modalVideo.pause();
-      modalVideo.src = "";
-      modalIframe.src = "";
-    });
+    // Close on ESC handled natively by <dialog>, reset media consistently
+    videoModal.addEventListener("close", closeVideoModal);
 
     function initShowreel() {
       const showreelBox = document.getElementById("main-showreel-box");
